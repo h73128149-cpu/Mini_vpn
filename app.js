@@ -1,54 +1,41 @@
 (() => {
-  "use strict";
-  // Set this to the public HTTPS URL of the Python service when hosting the UI separately.
-  const API_BASE = window.HESVPN_API_BASE || "";
-  const $ = (selector, root = document) => root.querySelector(selector);
-  let plans = [], lastOrderId = null, payment = {};
-  const toast = message => { const el = $("#toast"); el.textContent = message; el.classList.add("show"); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 3000); };
-  const money = n => new Intl.NumberFormat("fa-IR").format(n) + " تومان";
-  async function api(path, options = {}) {
-    const response = await fetch(`${API_BASE}${path}`, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.ok === false) throw new Error(data.error || "ارتباط با سرور برقرار نشد.");
-    return data;
-  }
-  function renderPlans() {
-    const grid = $("#plansGrid");
-    grid.innerHTML = plans.map((p, i) => `<article class="plan-card ${i === 2 ? "featured" : ""}">
-      ${i === 2 ? '<span class="ribbon">پیشنهاد ویژه</span>' : ""}<div class="plan-top"><span class="symbol">${["◈", "✧", "✦", "∞"][i] || "◈"}</span><span class="tag">${["STARTER", "POPULAR", "BEST VALUE", "UNLIMITED"][i] || "VIP"}</span></div>
-      <h3>${p.volume}</h3><p>${["برای استفاده سبک و روزمره", "تعادل عالی برای مصرف روزانه", "برای استفاده سنگین‌تر و مداوم", "برای مصرف بدون دغدغه حجم"][i] || "سرویس اختصاصی HESVPN"}</p>
-      <div class="price">${money(p.price)}</div><div class="meta"><span>اعتبار</span><b>${p.days} روز</b></div><button class="plan-btn" data-plan="${p.price}">انتخاب این پلن <span>←</span></button></article>`).join("");
-    grid.querySelectorAll("[data-plan]").forEach(button => button.addEventListener("click", () => openCheckout(Number(button.dataset.plan))));
-  }
-  function openCheckout(price) {
-    const plan = plans.find(p => p.price === price); if (!plan) return;
-    const form = $("#checkoutForm"); form.reset(); form.elements.price.value = price;
-    $("#checkoutTitle").textContent = plan.name; $("#checkoutPrice").textContent = money(price);
-    $("#checkout").showModal();
-  }
-  async function submitForm(form, path, submitButton) {
-    const buttonText = submitButton.textContent; submitButton.disabled = true; submitButton.textContent = "در حال ارسال…";
-    try { return await api(path, { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) }); }
-    finally { submitButton.disabled = false; submitButton.textContent = buttonText; }
-  }
-  $("#checkoutForm").addEventListener("submit", async event => {
-    event.preventDefault(); const form = event.currentTarget;
-    try {
-      const data = await submitForm(form, "/api/orders", $("button[type=submit]", form));
-      lastOrderId = data.order_id; $("#checkout").close();
-      $("#resultText").textContent = `شماره سفارش شما ${new Intl.NumberFormat("fa-IR").format(lastOrderId)} است. این شماره را برای پیگیری نزد خود نگه دارید.`;
-      $("#paymentInfo").innerHTML = payment.card_number ? `<b>اطلاعات کارت به کارت</b><strong>${payment.card_number}</strong><span>به نام: ${payment.card_holder || ""}</span><small>پس از واریز، تیم فروش از طریق شماره تماس ثبت‌شده با شما هماهنگ می‌کند.</small>` : `<small>اطلاعات پرداخت پس از هماهنگی با پشتیبانی ارائه می‌شود.</small>`;
-      $("#result").showModal();
-    } catch (error) { toast(error.message); }
-  });
-  $("#supportForm").addEventListener("submit", async event => {
-    event.preventDefault(); const form = event.currentTarget;
-    try { const data = await submitForm(form, "/api/tickets", $("button[type=submit]", form)); form.reset(); toast(`درخواست پشتیبانی با شماره ${data.ticket_id} ثبت شد.`); }
-    catch (error) { toast(error.message); }
-  });
-  $("#copyOrder").addEventListener("click", async () => { if (!lastOrderId) return; try { await navigator.clipboard.writeText(String(lastOrderId)); toast("شماره سفارش کپی شد."); } catch { toast(`شماره سفارش: ${lastOrderId}`); } });
-  $("#closeCheckout").addEventListener("click", () => $("#checkout").close());
-  $("#doneResult").addEventListener("click", () => $("#result").close());
-  document.querySelectorAll("[data-scroll]").forEach(button => button.addEventListener("click", () => { const target = button.dataset.scroll; document.getElementById(target)?.scrollIntoView({ behavior: "smooth" }); document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b === button)); }));
-  api("/api/plans").then(data => { plans = data.plans || []; payment = data.payment || {}; renderPlans(); }).catch(error => { $("#plansGrid").innerHTML = `<p class="error">${error.message} برای مشاهده پلن‌ها، اتصال سرور فروشگاه را بررسی کنید.</p>`; });
+ const cfg=window.HESVPN_CONFIG||{};
+ const ready=cfg.SUPABASE_URL?.startsWith('https://')&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes('YOUR_');
+ const sb=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ const $=id=>document.getElementById(id);let selected=null;
+ $('supportLink').href=cfg.SUPPORT_URL||'#';
+ const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)};
+ const money=n=>Number(n).toLocaleString('fa-IR')+' تومان';
+ function showSetup(){ $('plansGrid').innerHTML='<div class="loading">برای فعال‌سازی فروشگاه، آدرس و کلید عمومی Supabase را در فایل config.js وارد کنید.</div>'; }
+ async function loadPlans(){
+  if(!sb)return showSetup();
+  const {data,error}=await sb.from('plans').select('id,name,description,price,volume,duration_days,featured,active').eq('active',true).order('sort_order');
+  if(error){$('plansGrid').innerHTML='<div class="loading">دریافت پلن‌ها ناموفق بود. تنظیمات Supabase را بررسی کنید.</div>';return;}
+  if(!data?.length){$('plansGrid').innerHTML='<div class="loading">فعلاً پلنی برای فروش فعال نیست.</div>';return;}
+  $('plansGrid').innerHTML=data.map(p=>`<article class="plan ${p.featured?'featured':''}"><div class="tag">${p.featured?'✦ پیشنهاد ویژه':'HESVPN PLAN'}</div><h3>${esc(p.name)}</h3><p>${esc(p.description||'اشتراک اختصاصی HESVPN')}</p><div class="price">${money(p.price)}</div><div class="meta"><span>حجم</span><b>${esc(p.volume||'—')}</b></div><div class="meta"><span>اعتبار</span><b>${p.duration_days} روز</b></div><button class="buy" data-plan="${p.id}">خرید این پلن ←</button></article>`).join('');
+  document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>openCheckout(data.find(p=>p.id===b.dataset.plan)));
+ }
+ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function openCheckout(p){selected=p;$('chosenPlan').textContent=p.name;$('chosenPrice').textContent=money(p.price);$('cardNumber').textContent=cfg.CARD_NUMBER||'شماره کارت تنظیم نشده';$('cardHolder').textContent='به نام: '+(cfg.CARD_HOLDER||'—');$('checkout').hidden=false;$('orderResult').textContent='';}
+ $('closeModal').onclick=()=>$('checkout').hidden=true;
+ $('copyCard').onclick=async()=>{try{await navigator.clipboard.writeText(cfg.CARD_NUMBER||'');toast('شماره کارت کپی شد.')}catch{toast('کپی خودکار ممکن نیست؛ شماره کارت را دستی کپی کن.')}};
+ $('receipt').onchange=()=>{const f=$('receipt').files[0];$('receiptPreview').innerHTML=f?`<span class="hint">فایل انتخاب‌شده: ${esc(f.name)}</span>`:'';};
+ $('orderForm').onsubmit=async e=>{
+  e.preventDefault();if(!sb||!selected)return;
+  const file=$('receipt').files[0],phone=$('customerPhone').value.trim(),name=$('customerName').value.trim();
+  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('orderResult').textContent='تصویر معتبر تا حجم ۵ مگابایت انتخاب کن.';$('orderResult').className='result error';return;}
+  const btn=$('submitOrder');btn.disabled=true;btn.textContent='در حال ثبت سفارش…';
+  try{
+   const orderId=crypto.randomUUID(),code='HES-'+orderId.replaceAll('-','').slice(0,10).toUpperCase(),path=`${orderId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+   const row={id:orderId,order_code:code,source:'web',plan_id:selected.id,plan_name:selected.name,amount:selected.price,customer_name:name,phone,receipt_path:path,status:'under_review'};
+   const up=await sb.storage.from('payment-receipts').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
+   const ins=await sb.from('orders').insert(row);if(ins.error)throw ins.error;
+   $('orderResult').className='result';$('orderResult').innerHTML=`سفارش با موفقیت ثبت شد.<br>کد پیگیری: <b>${code}</b><br>این کد را برای پیگیری نگه دار.`;
+   $('orderForm').reset();$('receiptPreview').innerHTML='';
+  }catch(err){console.error(err);$('orderResult').className='result error';$('orderResult').textContent='ثبت سفارش انجام نشد. تنظیمات و دسترسی Supabase را بررسی کن.';}
+  finally{btn.disabled=false;btn.textContent='ثبت سفارش و ارسال رسید';}
+ };
+ $('trackForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;const code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim();$('trackResult').textContent='در حال بررسی…';const {data,error}=await sb.rpc('track_order',{p_order_code:code,p_phone:phone});if(error||!data?.length){$('trackResult').className='result error';$('trackResult').textContent='سفارشی با این مشخصات پیدا نشد.';return;}const o=data[0];$('trackResult').className='result';$('trackResult').innerHTML=`وضعیت: <b>${esc(statusLabel(o.status))}</b>${o.subscription_url?`<br><a href="${esc(o.subscription_url)}" target="_blank" rel="noopener">دریافت لینک اشتراک ↗</a>`:''}${o.admin_note?`<br>${esc(o.admin_note)}`:''}`;};
+ function statusLabel(s){return ({under_review:'در انتظار بررسی رسید',approved:'پرداخت تأیید شد',rejected:'پرداخت رد شد',delivered:'اشتراک تحویل داده شد'})[s]||s;}
+ loadPlans();
 })();
