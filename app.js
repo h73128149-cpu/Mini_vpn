@@ -26,16 +26,16 @@
   if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){$('orderResult').textContent='تصویر معتبر تا حجم ۵ مگابایت انتخاب کن.';$('orderResult').className='result error';return;}
   const btn=$('submitOrder');btn.disabled=true;btn.textContent='در حال ثبت سفارش…';
   try{
-   const orderId=crypto.randomUUID(),code='HES-'+orderId.replaceAll('-','').slice(0,10).toUpperCase(),path=`${orderId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
-   const row={id:orderId,order_code:code,source:'web',plan_id:selected.id,plan_name:selected.name,amount:selected.price,customer_name:name,phone,receipt_path:path,status:'under_review'};
+   const orderId=crypto.randomUUID(),telegramToken=crypto.randomUUID().replaceAll('-',''),code='HES-'+orderId.replaceAll('-','').slice(0,10).toUpperCase(),path=`${orderId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+   const row={id:orderId,order_code:code,source:'web',plan_id:selected.id,plan_name:selected.name,amount:selected.price,customer_name:name,phone,receipt_path:path,status:'under_review',telegram_link_token:telegramToken};
    const up=await sb.storage.from('payment-receipts').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;
    const ins=await sb.from('orders').insert(row);if(ins.error)throw ins.error;
-   $('orderResult').className='result';$('orderResult').innerHTML=`سفارش با موفقیت ثبت شد.<br>کد پیگیری: <b>${code}</b><br>این کد را برای پیگیری نگه دار.`;
+   $('orderResult').className='result';const botLink=`https://t.me/${encodeURIComponent((cfg.BOT_USERNAME||'Hesamm_vpnbot').replace(/^@/,''))}?start=link_${telegramToken}`;$('orderResult').innerHTML=`سفارش با موفقیت ثبت شد.<br>کد پیگیری: <b>${code}</b><br><b>برای اتصال سفارش به تلگرام و دریافت خودکار لینک‌ها:</b><br><a class="telegram-connect" href="${botLink}" target="_blank" rel="noopener">اتصال تلگرام و فعال‌سازی دریافت لینک‌ها ↗</a><br>حتماً روی لینک بزن و در ربات Start را انتخاب کن.`;
    $('orderForm').reset();$('receiptPreview').innerHTML='';
   }catch(err){console.error(err);$('orderResult').className='result error';$('orderResult').textContent='ثبت سفارش انجام نشد. تنظیمات و دسترسی Supabase را بررسی کن.';}
   finally{btn.disabled=false;btn.textContent='ثبت سفارش و ارسال رسید';}
  };
- $('trackForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;const code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim();$('trackResult').textContent='در حال بررسی…';const {data,error}=await sb.rpc('track_order',{p_order_code:code,p_phone:phone});if(error||!data?.length){$('trackResult').className='result error';$('trackResult').textContent='سفارشی با این مشخصات پیدا نشد.';return;}const o=data[0];$('trackResult').className='result';$('trackResult').innerHTML=`وضعیت: <b>${esc(statusLabel(o.status))}</b>${o.subscription_url?`<br><a href="${esc(o.subscription_url)}" target="_blank" rel="noopener">دریافت لینک اشتراک ↗</a>`:''}${o.admin_note?`<br>${esc(o.admin_note)}`:''}`;};
+ $('trackForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;const code=$('trackCode').value.trim(),phone=$('trackPhone').value.trim();$('trackResult').textContent='در حال بررسی…';const {data,error}=await sb.rpc('track_order',{p_order_code:code,p_phone:phone});if(error||!data?.length){$('trackResult').className='result error';$('trackResult').textContent='سفارشی با این مشخصات پیدا نشد.';return;}const o=data[0];$('trackResult').className='result';$('trackResult').innerHTML=`وضعیت: <b>${esc(statusLabel(o.status))}</b>${o.subscription_url?`<br><a href="${esc(o.subscription_url)}" target="_blank" rel="noopener">دریافت لینک اشتراک ↗</a>`:''}${o.usage_url?`<br><a href="${esc(o.usage_url)}" target="_blank" rel="noopener">مشاهده حجم و مصرف ↗</a>`:''}${o.admin_note?`<br>${esc(o.admin_note)}`:''}`;};
  function statusLabel(s){return ({under_review:'در انتظار بررسی رسید',approved:'پرداخت تأیید شد',rejected:'پرداخت رد شد',delivered:'اشتراک تحویل داده شد'})[s]||s;}
  loadPlans();
 })();
