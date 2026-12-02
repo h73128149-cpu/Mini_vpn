@@ -1,27 +1,113 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#070d0a"><title>HESVPN | فروشگاه سبز</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080611">
+  <meta name="description" content="فروشگاه اختصاصی اشتراک HESVPN">
+  <title>HESVPN | فروشگاه VIP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="glow glow-a"></div><div class="glow glow-b"></div>
-<header class="top"><div class="brand"><div class="logo">H<span>⚡</span></div><div><b>HESVPN</b><small>PREMIUM VPN STORE</small></div></div><div class="secure">● امن</div></header>
-<main>
-<section class="hero"><div class="eyebrow">اتصال هوشمند، تجربه بهتر</div><h1>دنیای آزادتر،<br><em>با HESVPN</em></h1><p>پلن مناسب خودت رو انتخاب کن؛ برای پرداخت و پیگیری سفارش مستقیم به ربات برمی‌گردی.</p><div class="hero-tags"><span>🛡️ امن</span><span>⚡ سریع</span><span>🎧 پشتیبانی</span></div></section>
-<section class="wallet"><div><small>فروشگاه اشتراک</small><h2>پلن‌های VPN</h2><p>انتخاب پلن در فروشگاه، ادامهٔ خرید را در ربات باز می‌کند.</p></div><div class="wallet-icon">✦</div></section>
-<section class="plans" id="plans">
-<article class="plan"><div class="plan-head"><span class="plan-icon">◈</span><span class="badge">اقتصادی</span></div><h3>۱۰ گیگابایت</h3><p class="duration">اعتبار ۳۰ روزه</p><div class="price">۵۰,۰۰۰ <small>تومان</small></div><button onclick="choosePlan('50000')">انتخاب پلن <span>←</span></button></article>
-<article class="plan"><div class="plan-head"><span class="plan-icon">✧</span><span class="badge blue">محبوب</span></div><h3>۲۰ گیگابایت</h3><p class="duration">اعتبار ۳۰ روزه</p><div class="price">۱۰۰,۰۰۰ <small>تومان</small></div><button onclick="choosePlan('100000')">انتخاب پلن <span>←</span></button></article>
-<article class="plan featured"><div class="plan-head"><span class="plan-icon">✦</span><span class="badge red">پیشنهاد ویژه</span></div><h3>۳۰ گیگابایت</h3><p class="duration">اعتبار ۳۰ روزه</p><div class="price">۲۵۰,۰۰۰ <small>تومان</small></div><button onclick="choosePlan('250000')">انتخاب پلن <span>←</span></button></article>
-<article class="plan"><div class="plan-head"><span class="plan-icon">∞</span><span class="badge">حجم نامحدود</span></div><h3>نامحدود</h3><p class="duration">اعتبار ۳۰ روزه</p><div class="price">۳۵۰,۰۰۰ <small>تومان</small></div><button onclick="choosePlan('350000')">انتخاب پلن <span>←</span></button></article>
-</section>
-<section class="info"><div class="info-icon">ⓘ</div><div><b>تحویل دستی و مطمئن</b><p>پس از پرداخت و تأیید مدیر، اطلاعات سرویس در ربات برای شما ارسال می‌شود.</p></div></section>
-<section class="quick"><button class="quick-btn" onclick="sendAction('my_account')">📦 سرویس‌های من</button><button class="quick-btn" onclick="sendAction('support')">🎫 پشتیبانی</button><button class="quick-btn" onclick="sendAction('wallet')">💳 کیف پول</button></section>
-</main>
-<nav class="bottom"><button class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span>خانه</button><button onclick="document.getElementById('plans').scrollIntoView({behavior:'smooth'})"><span>▦</span>فروشگاه</button><button onclick="sendAction('my_account')"><span>♙</span>حساب من</button></nav>
-<div class="toast" id="toast"></div>
-<script src="app.js"></script>
-</body></html>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="grid-glow"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="HESVPN خانه">
+      <span class="brand-mark">H<span>✦</span></span>
+      <span class="brand-copy"><b>HESVPN</b><small>PRIVATE • PREMIUM • FAST</small></span>
+    </a>
+    <div class="secure-pill"><i></i> درگاه امن ربات</div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> تجربه اتصال در سطح بالاتر</div>
+        <h1>آزادی دیجیتال،<br><em>بدون مرز.</em></h1>
+        <p>پلن خودت را انتخاب کن؛ پرداخت، فعال‌سازی و پشتیبانی به‌صورت امن از طریق ربات رسمی HESVPN انجام می‌شود.</p>
+        <div class="hero-actions">
+          <button class="primary-btn" onclick="scrollToPlans()">مشاهده پلن‌ها <span>←</span></button>
+          <button class="ghost-btn" onclick="sendAction('account')">حساب کاربری</button>
+        </div>
+        <div class="trust-row"><span>✦ تحویل توسط پشتیبانی</span><span>✦ مدیریت از طریق ربات</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="core-card"><div class="core-top"><span>HES / SECURE</span><span class="live-dot"></span></div>
+          <div class="shield">⌑</div><strong>PRIVATE<br>NETWORK</strong><small>YOUR DIGITAL FREEDOM</small>
+        </div>
+        <div class="float-chip chip-top">⚡ اتصال هوشمند</div><div class="float-chip chip-bottom">◈ سرویس اختصاصی</div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="ویژگی‌های سرویس">
+      <div><b>24/7</b><span>ثبت درخواست</span></div><div><b>VIP</b><span>پشتیبانی اختصاصی</span></div><div><b>SECURE</b><span>پرداخت کنترل‌شده</span></div>
+    </section>
+
+    <section class="section-head" id="plans">
+      <div><div class="eyebrow">انتخاب هوشمندانه</div><h2>پلن مناسب تو</h2><p>تمام پلن‌ها با اعتبار یک‌ماهه ارائه می‌شوند.</p></div>
+      <span class="section-mark">01 / PLANS</span>
+    </section>
+    <section class="plans-grid">
+      <article class="plan-card">
+        <div class="plan-top"><span class="plan-symbol">◈</span><span class="tag">STARTER</span></div>
+        <h3>۱۰ گیگابایت</h3><p class="plan-desc">برای استفاده سبک و روزمره</p>
+        <div class="price">۵۰,۰۰۰ <small>تومان</small></div><div class="plan-meta"><span>حجم</span><b>۱۰ GB</b></div><div class="plan-meta"><span>اعتبار</span><b>۳۰ روز</b></div>
+        <button class="plan-btn" onclick="choosePlan(50000)">انتخاب پلن <span>←</span></button>
+      </article>
+      <article class="plan-card">
+        <div class="plan-top"><span class="plan-symbol">✧</span><span class="tag tag-blue">POPULAR</span></div>
+        <h3>۲۰ گیگابایت</h3><p class="plan-desc">تعادل عالی برای مصرف روزانه</p>
+        <div class="price">۱۰۰,۰۰۰ <small>تومان</small></div><div class="plan-meta"><span>حجم</span><b>۲۰ GB</b></div><div class="plan-meta"><span>اعتبار</span><b>۳۰ روز</b></div>
+        <button class="plan-btn" onclick="choosePlan(100000)">انتخاب پلن <span>←</span></button>
+      </article>
+      <article class="plan-card featured">
+        <div class="ribbon">پیشنهاد ویژه</div>
+        <div class="plan-top"><span class="plan-symbol">✦</span><span class="tag tag-violet">BEST VALUE</span></div>
+        <h3>۳۰ گیگابایت</h3><p class="plan-desc">برای استفاده سنگین‌تر و مداوم</p>
+        <div class="price">۲۵۰,۰۰۰ <small>تومان</small></div><div class="plan-meta"><span>حجم</span><b>۳۰ GB</b></div><div class="plan-meta"><span>اعتبار</span><b>۳۰ روز</b></div>
+        <button class="plan-btn" onclick="choosePlan(250000)">انتخاب پلن <span>←</span></button>
+      </article>
+      <article class="plan-card">
+        <div class="plan-top"><span class="plan-symbol">∞</span><span class="tag">UNLIMITED</span></div>
+        <h3>نامحدود</h3><p class="plan-desc">برای مصرف بدون دغدغه حجم</p>
+        <div class="price">۳۵۰,۰۰۰ <small>تومان</small></div><div class="plan-meta"><span>حجم</span><b>نامحدود</b></div><div class="plan-meta"><span>اعتبار</span><b>۳۰ روز</b></div>
+        <button class="plan-btn" onclick="choosePlan(350000)">انتخاب پلن <span>←</span></button>
+      </article>
+    </section>
+
+    <section class="process">
+      <div class="section-head compact"><div><div class="eyebrow">ساده و شفاف</div><h2>شروع در سه قدم</h2></div><span class="section-mark">02 / HOW IT WORKS</span></div>
+      <div class="steps">
+        <div class="step"><span>01</span><b>انتخاب پلن</b><p>حجم موردنیازت را انتخاب کن.</p></div>
+        <div class="step"><span>02</span><b>پرداخت در ربات</b><p>مبلغ و روش پرداخت را در ربات بررسی کن.</p></div>
+        <div class="step"><span>03</span><b>دریافت سرویس</b><p>پس از تأیید، اطلاعات اتصال برایت ارسال می‌شود.</p></div>
+      </div>
+    </section>
+
+    <section class="support-panel">
+      <div class="support-icon">✦</div><div class="support-copy"><b>همیشه یک نفر پاسخ‌گوست</b><p>برای پیگیری سفارش، راهنمای اتصال یا طرح سؤال مستقیماً به پشتیبانی ربات برو.</p></div>
+      <button onclick="sendAction('support')">ارتباط با پشتیبانی <span>←</span></button>
+    </section>
+
+    <section class="faq">
+      <div class="section-head compact"><div><div class="eyebrow">سؤالات متداول</div><h2>قبل از خرید بدان</h2></div><span class="section-mark">03 / FAQ</span></div>
+      <details><summary>بعد از خرید چطور سرویس را دریافت می‌کنم؟</summary><p>پس از ثبت پرداخت و تأیید مدیر، کانفیگ از طریق ربات برای شما ارسال می‌شود.</p></details>
+      <details><summary>چطور وضعیت اشتراک را ببینم؟</summary><p>از دکمه «حساب من» استفاده کن یا در ربات دستور /status را بفرست.</p></details>
+      <details><summary>اگر در اتصال مشکل داشتم چه کنم؟</summary><p>از بخش پشتیبانی ربات پیام بفرست تا درخواستت ثبت و بررسی شود.</p></details>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="ناوبری">
+    <button class="active" onclick="goHome()"><span>⌂</span>خانه</button>
+    <button onclick="scrollToPlans()"><span>▦</span>پلن‌ها</button>
+    <button onclick="sendAction('account')"><span>♙</span>حساب من</button>
+    <button onclick="sendAction('support')"><span>◌</span>پشتیبانی</button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
